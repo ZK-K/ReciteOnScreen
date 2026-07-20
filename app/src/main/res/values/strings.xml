@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">悄悄记单词</string>
+    <string name="accessibility_service_desc">通过无障碍服务获取屏幕生词，并在旁边显示对应的英文翻译浮窗。</string>
+</resources>

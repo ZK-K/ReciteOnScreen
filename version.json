@@ -1,0 +1,5 @@
+{
+  "tag_name": "v1.0.1",
+  "body": "首个正式开源发布版本《悄悄记单词》。\n\n1. 支持在系统屏幕层（免 Root 悬浮贴片）或目标 App 渲染层（LSPosed 模块）将中文释义高亮替换为生词；\n2. 内置高中、考研等多功能词书馆，支持一键去重导入生词本；\n3. 集成艾宾浩斯复习曲线（SRS）自动安排复习频率；\n4. 支持标准 WebDAV 数据备份与应用过滤黑名单；\n5. 内置微信赞赏支持与 GitHub 智能更新检查（国内镜像下载加速）。",
+  "download_url": "https://github.com/ZK-K/ReciteOnScreen/releases/download/v1.0.1/app-debug.apk"
+}

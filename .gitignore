@@ -1,0 +1,23 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# AI/Temp & Custom scripts
+.agents/
+PROJECT_CONTEXT.md
+room_versions.txt
+不背单词生词本导出.user.js
+generate_assets_db.py
+
