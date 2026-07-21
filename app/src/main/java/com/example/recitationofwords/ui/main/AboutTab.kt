@@ -544,7 +544,7 @@ private fun UpdateDialog(
                     try {
                         // 国内免翻墙加速下载代理
                         val finalUrl = if (downloadUrl.startsWith("https://github.com")) {
-                            "https://ghfast.top/$downloadUrl"
+                            "https://mirror.ghproxy.com/$downloadUrl"
                         } else {
                             downloadUrl
                         }
