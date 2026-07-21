@@ -1,5 +1,5 @@
 {
-  "tag_name": "v1.0.2",
-  "body": "全新升级版本《悄悄记单词》 v1.0.2：\n\n1. 支持桌面图标跟随系统全局主题色自动切换（珊瑚橙、晴空蓝、复古绿、蔷薇粉、罗兰紫）；\n2. 桌面图标完美升级为更高端简约的“微软雅黑”+“Arial”手写矢量路径设计，并且调整了最佳重心与边距，解决切边问题；\n3. 修复了悬浮窗卡片在部分设备下的显示问题。",
-  "download_url": "https://github.com/ZK-K/ReciteOnScreen/releases/download/v1.0.2/app-debug.apk"
+  "tag_name": "v1.0.3",
+  "body": "全新升级版本《悄悄记单词》 v1.0.3：\n\n1. 新增更新渠道选择功能，支持通过“GitHub官方直连”或“国内镜像加速通道（Ghproxy/Ghfast）”下载更新安装包，极速顺畅；\n2. 桌面图标完美升级为更高端简约的“微软雅黑”+“Arial”手写矢量路径设计，并且调整了最佳重心与边距，解决切边问题；\n3. 修复了悬浮窗卡片在部分设备下的显示问题。",
+  "download_url": "https://github.com/ZK-K/ReciteOnScreen/releases/download/v1.0.3/app-debug.apk"
 }
