@@ -47,6 +47,6 @@
 
 如果您觉得这个小工具好用，解决了您的背词痛点，欢迎请开发者喝杯咖啡支持持续维护！
 
-![微信赞赏](zsm.jpg)
+<img src="zsm.jpg" width="200" alt="微信赞赏" />
 
 *本项目 GitHub 地址: [https://github.com/ZK-K/ReciteOnScreen](https://github.com/ZK-K/ReciteOnScreen)*
