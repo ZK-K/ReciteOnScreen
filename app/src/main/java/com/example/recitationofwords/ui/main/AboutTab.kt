@@ -521,7 +521,7 @@ private fun UpdateDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 100.dp)
+                        .heightIn(max = 200.dp)
                         .verticalScroll(rememberScrollState())
                         .background(
                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -536,75 +536,27 @@ private fun UpdateDialog(
                         lineHeight = 18.sp
                     )
                 }
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "请选择下载渠道:",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.height(8.dp))
-                
-                val sources = listOf(
-                    Triple("GitHub 官方 (直连)", downloadUrl, "推荐已开启魔法/VPN的用户"),
-                    Triple("国内镜像加速 1", "https://mirror.ghproxy.com/$downloadUrl", "推荐国内用户，高速下载"),
-                    Triple("国内镜像加速 2", "https://ghfast.top/$downloadUrl", "备用加速代理渠道")
-                )
-                
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    sources.forEach { (name, url, desc) ->
-                        Card(
-                            onClick = {
-                                try {
-                                    val intent = android.content.Intent(
-                                        android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse(url)
-                                    )
-                                    context.startActivity(intent)
-                                } catch (e: Exception) {
-                                    Toast.makeText(context, "无法打开下载链接", Toast.LENGTH_SHORT).show()
-                                }
-                                onDismiss()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = name,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                    Text(
-                                        text = desc,
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                                    )
-                                }
-                                Text(
-                                    text = "➔",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                        }
-                    }
-                }
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            Button(
+                onClick = {
+                    try {
+                        val intent = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(downloadUrl)
+                        )
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "无法打开下载链接", Toast.LENGTH_SHORT).show()
+                    }
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Text("前往下载", color = Color.White)
+            }
+        },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
