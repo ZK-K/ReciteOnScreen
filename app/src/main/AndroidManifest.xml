@@ -33,6 +33,14 @@
         android:windowSoftInputMode="adjustResize"
         android:theme="@style/Theme.RecitationOfWords">
 
+        <!-- 小米 MIUI / HyperOS 桌面长按卸载弹窗挽留文案配置 -->
+        <meta-data
+            android:name="app_description_title"
+            android:resource="@string/uninstall_title" />
+        <meta-data
+            android:name="app_description_content"
+            android:resource="@string/uninstall_content" />
+
         <!-- Xposed Module Configuration -->
         <meta-data
             android:name="xposedmodule"

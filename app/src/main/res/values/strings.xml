@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">悄悄记单词</string>
     <string name="accessibility_service_desc">通过无障碍服务获取屏幕生词，并在旁边显示对应的英文翻译浮窗。</string>
+
+    <!-- 小米 / MIUI / HyperOS 卸载弹窗挽留文案配置 -->
+    <string name="uninstall_title">真的要放弃积累了吗？🥺</string>
+    <string name="uninstall_content">每一次默默记下的单词，都是在为更自信的自己铺路。英语其实没有那么难，再坚持一下下，也许下一次看英文或者考试，你就能轻松看懂！再留它试几天吧~</string>
 </resources>
