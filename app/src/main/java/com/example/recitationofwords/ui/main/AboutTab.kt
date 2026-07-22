@@ -196,6 +196,69 @@ fun AboutTab() {
             }
         }
 
+        // ── 联系与反馈 ──
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f)
+            )
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(
+                    text = "💬 问题反馈与联系",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+                Text(
+                    text = "如果在软件使用过程中遇到任何问题、BUG 漏洞，或者有功能想法建议，欢迎联系开发者咨询与反馈：\n\n" +
+                           "• 开发者 QQ: 3323086233",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 22.sp
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            val clip = android.content.ClipData.newPlainText("QQ Number", "3323086233")
+                            clipboard.setPrimaryClip(clip)
+                            Toast.makeText(context, "已复制 QQ 号: 3323086233", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("复制 QQ 号", fontSize = 12.sp)
+                    }
+                    Button(
+                        onClick = {
+                            try {
+                                val qqUrl = "mqqwpa://im/chat?chat_type=wpa&uin=3323086233"
+                                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(qqUrl))
+                                context.startActivity(intent)
+                            } catch (e: Exception) {
+                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                val clip = android.content.ClipData.newPlainText("QQ Number", "3323086233")
+                                clipboard.setPrimaryClip(clip)
+                                Toast.makeText(context, "已复制 QQ 号: 3323086233", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("发起 QQ 聊天", fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+
         // ── 更新日志 ──
         Card(
             modifier = Modifier.fillMaxWidth(),
