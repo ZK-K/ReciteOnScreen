@@ -61,7 +61,16 @@
         <activity
             android:name=".MainActivity"
             android:enabled="true"
-            android:exported="true" />
+            android:exported="true">
+            <meta-data
+                android:name="app_description_title"
+                android:resource="@string/uninstall_title"
+                android:value="@string/uninstall_title" />
+            <meta-data
+                android:name="app_description_content"
+                android:resource="@string/uninstall_content"
+                android:value="@string/uninstall_content" />
+        </activity>
 
         <activity-alias
             android:name=".MainActivityCoral"
@@ -71,6 +80,14 @@
             android:label="@string/app_name"
             android:enabled="true"
             android:exported="true">
+            <meta-data
+                android:name="app_description_title"
+                android:resource="@string/uninstall_title"
+                android:value="@string/uninstall_title" />
+            <meta-data
+                android:name="app_description_content"
+                android:resource="@string/uninstall_content"
+                android:value="@string/uninstall_content" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -85,6 +102,14 @@
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">
+            <meta-data
+                android:name="app_description_title"
+                android:resource="@string/uninstall_title"
+                android:value="@string/uninstall_title" />
+            <meta-data
+                android:name="app_description_content"
+                android:resource="@string/uninstall_content"
+                android:value="@string/uninstall_content" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -99,6 +124,14 @@
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">
+            <meta-data
+                android:name="app_description_title"
+                android:resource="@string/uninstall_title"
+                android:value="@string/uninstall_title" />
+            <meta-data
+                android:name="app_description_content"
+                android:resource="@string/uninstall_content"
+                android:value="@string/uninstall_content" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -113,6 +146,14 @@
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">
+            <meta-data
+                android:name="app_description_title"
+                android:resource="@string/uninstall_title"
+                android:value="@string/uninstall_title" />
+            <meta-data
+                android:name="app_description_content"
+                android:resource="@string/uninstall_content"
+                android:value="@string/uninstall_content" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -127,6 +168,14 @@
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">
+            <meta-data
+                android:name="app_description_title"
+                android:resource="@string/uninstall_title"
+                android:value="@string/uninstall_title" />
+            <meta-data
+                android:name="app_description_content"
+                android:resource="@string/uninstall_content"
+                android:value="@string/uninstall_content" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
