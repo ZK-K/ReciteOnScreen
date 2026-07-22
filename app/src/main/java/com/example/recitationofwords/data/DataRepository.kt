@@ -87,9 +87,12 @@ class DefaultDataRepository(
 
         onProgress?.invoke(0, total)
 
-        // Step 2: 提取所有词汇名（小写），批量查询本地已有词汇
+        // Step 2: 提取所有词汇名（小写），分批批量查询本地已有词汇（防 SQLite 参数数量溢出崩溃）
         val allWordNames = bookWords.map { it.word }
-        val existingWords = wordDao.getWordsByNames(allWordNames)
+        val existingWords = ArrayList<WordEntity>()
+        for (chunk in allWordNames.chunked(500)) {
+            existingWords.addAll(wordDao.getWordsByNames(chunk))
+        }
         // 构建 word（小写）→ WordEntity 的 HashMap，O(1) 查找
         val existingMap: HashMap<String, WordEntity> = HashMap(existingWords.size * 2)
         for (entity in existingWords) {
@@ -97,7 +100,13 @@ class DefaultDataRepository(
         }
 
         // Step 3: 在内存中完成 merge，构建最终待写入列表
-        val toUpsert = ArrayList<WordEntity>(total)
+        // 记录现有词汇初始释义数量，用于筛选有真正增加释义的变动项
+        val originalMeaningsCountMap: HashMap<String, Int> = HashMap(existingWords.size)
+        for (entity in existingWords) {
+            originalMeaningsCountMap[entity.word.lowercase()] = entity.meanings.size
+        }
+
+        val mergedMap: HashMap<String, WordEntity> = existingMap
         var processed = 0
 
         for (bookWord in bookWords) {
@@ -108,25 +117,20 @@ class DefaultDataRepository(
             }
 
             val key = bookWord.word.lowercase()
-            val existingWord = existingMap[key]
+            val currentWord = mergedMap[key]
 
-            if (existingWord != null) {
+            if (currentWord != null) {
                 // 合并释义：按 "词性:定义" 去重，保留用户学习进度
-                val mergedMeanings = (existingWord.meanings + newMeanings)
+                val mergedMeanings = (currentWord.meanings + newMeanings)
                     .distinctBy { it.partOfSpeech.trim().lowercase() + ":" + it.definition.trim().lowercase() }
-                // 只在释义真正改变时才加入 upsert 列表（减少不必要写入）
-                if (mergedMeanings.size > existingWord.meanings.size) {
-                    toUpsert.add(existingWord.copy(meanings = mergedMeanings))
-                }
+                mergedMap[key] = currentWord.copy(meanings = mergedMeanings)
             } else {
-                toUpsert.add(
-                    WordEntity(
-                        word = bookWord.word,
-                        meanings = newMeanings,
-                        status = 0,
-                        reviewCount = 0,
-                        lastReviewTime = 0L
-                    )
+                mergedMap[key] = WordEntity(
+                    word = bookWord.word,
+                    meanings = newMeanings,
+                    status = 0,
+                    reviewCount = 0,
+                    lastReviewTime = 0L
                 )
             }
 
@@ -135,6 +139,12 @@ class DefaultDataRepository(
             if (processed % 100 == 0 || processed == total) {
                 onProgress?.invoke(processed, total)
             }
+        }
+
+        // 筛选出新增单词或释义变多需要更新的单词
+        val toUpsert = mergedMap.values.filter { entity ->
+            val origCount = originalMeaningsCountMap[entity.word.lowercase()]
+            origCount == null || entity.meanings.size > origCount
         }
 
         // Step 4: 一次性批量写入（Room 自动包装在单个事务中）

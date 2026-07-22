@@ -12,15 +12,17 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class WordMeaningTypeConverter {
+    private val converterJson = Json { ignoreUnknownKeys = true }
+
     @TypeConverter
     fun fromMeaningsList(value: List<WordMeaning>): String {
-        return Json.encodeToString(value)
+        return converterJson.encodeToString(value)
     }
 
     @TypeConverter
     fun toMeaningsList(value: String): List<WordMeaning> {
         return try {
-            Json.decodeFromString(value)
+            converterJson.decodeFromString(value)
         } catch (e: Exception) {
             emptyList()
         }

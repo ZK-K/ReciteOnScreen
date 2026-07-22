@@ -13,7 +13,7 @@ import kotlin.math.absoluteValue
  * 3. findMatches 快速跳过已掌握词汇（isActive=false 的终止节点）。
  */
 class MatchingEngine {
-    private val root = TrieNode()
+    @Volatile private var root = TrieNode()
     // 当前 Trie 对应的版本号（由外部传入，用于防重载检测）
     @Volatile private var currentVersion: Long = -1L
 
@@ -69,10 +69,11 @@ class MatchingEngine {
         ebbinghausEnabled: Boolean = true,
         version: Long = -1L
     ): Boolean {
-        // 版本号检查：相同版本不重建（防止无意义的全量刷新）
-        if (version != -1L && version == currentVersion) return false
+        // 结合 ebbinghausEnabled 生成全版本号，确保切换记忆曲线设置时强行重建 Trie
+        val combinedVersion = if (version == -1L) -1L else version * 31 + (if (ebbinghausEnabled) 1 else 0)
+        if (combinedVersion != -1L && combinedVersion == currentVersion) return false
 
-        root.children.clear()
+        val newRoot = TrieNode()
         val now = System.currentTimeMillis()
 
         for (m in mappings) {
@@ -85,6 +86,7 @@ class MatchingEngine {
                 now = now
             )
             insert(
+                node = newRoot,
                 key = m.key.lowercase(),
                 replacement = m.replacement,
                 explanation = m.explanation,
@@ -95,11 +97,14 @@ class MatchingEngine {
             )
         }
 
-        currentVersion = version
+        // 无锁原子替换根节点，保证在后台更新 Trie 时前台并发的 findMatches 绝对线程安全
+        root = newRoot
+        currentVersion = combinedVersion
         return true
     }
 
     private fun insert(
+        node: TrieNode,
         key: String,
         replacement: String,
         explanation: String,
@@ -108,7 +113,7 @@ class MatchingEngine {
         lastReviewTime: Long,
         isActiveOnLoad: Boolean
     ) {
-        var current = root
+        var current = node
         for (char in key) {
             current = current.children.getOrPut(char) { TrieNode() }
         }

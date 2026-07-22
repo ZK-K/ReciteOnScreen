@@ -56,4 +56,15 @@ class MainActivity : ComponentActivity() {
       }
     }
   }
+
+  override fun onStop() {
+    super.onStop()
+    try {
+      val prefs = getSharedPreferences("recitation_prefs", MODE_PRIVATE)
+      val themeKey = prefs.getString("theme_color", "coral") ?: "coral"
+      com.example.recitationofwords.theme.AppIconHelper.changeAppIcon(applicationContext, themeKey)
+    } catch (e: Exception) {
+      e.printStackTrace()
+    }
+  }
 }

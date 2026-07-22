@@ -66,9 +66,20 @@ fun BookLibraryScreen(
     var importProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var importingBookName by remember { mutableStateOf("") }
 
-    LaunchedEffect(selectedTab) {
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            val dbCategories = repository.getCategories()
+            if (dbCategories.isNotEmpty()) {
+                withContext(Dispatchers.Main) {
+                    categories = dbCategories
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(selectedTab, categories) {
         isLoadingBooks = true
-        val currentCategory = categories.getOrNull(selectedTab) ?: "网络搜集1"
+        val currentCategory = categories.getOrNull(selectedTab) ?: categories.firstOrNull() ?: "网络搜集1"
         
         withContext(Dispatchers.IO) {
             val list = repository.getBooksByCategory(currentCategory)

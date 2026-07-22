@@ -280,36 +280,6 @@ class MainScreenViewModel(private val repository: DataRepository) : ViewModel() 
         val prefs = context.getSharedPreferences("recitation_prefs", android.content.Context.MODE_PRIVATE)
         prefs.edit().putString("theme_color", color).apply()
         _themeColor.value = color
-        changeAppIcon(context, color)
-    }
-
-    private fun changeAppIcon(context: android.content.Context, themeKey: String) {
-        try {
-            val pm = context.packageManager
-            val aliasMap = mapOf(
-                "coral" to "com.example.recitationofwords.MainActivityCoral",
-                "blue" to "com.example.recitationofwords.MainActivityBlue",
-                "green" to "com.example.recitationofwords.MainActivityGreen",
-                "pink" to "com.example.recitationofwords.MainActivityPink",
-                "purple" to "com.example.recitationofwords.MainActivityPurple"
-            )
-            val activeAlias = aliasMap[themeKey] ?: "com.example.recitationofwords.MainActivityCoral"
-            
-            aliasMap.forEach { (key, alias) ->
-                val state = if (alias == activeAlias) {
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                } else {
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                }
-                pm.setComponentEnabledSetting(
-                    android.content.ComponentName(context, alias),
-                    state,
-                    android.content.pm.PackageManager.DONT_KILL_APP
-                )
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
     }
 
     // ── Trie 重建防抖 Job ──
@@ -393,8 +363,20 @@ class MainScreenViewModel(private val repository: DataRepository) : ViewModel() 
 
     fun addWord(word: String, meanings: List<WordMeaning>) {
         viewModelScope.launch {
-            if (word.isNotBlank() && meanings.isNotEmpty()) {
-                repository.insertWord(WordEntity(word = word.trim(), meanings = meanings))
+            val trimmedWord = word.trim()
+            if (trimmedWord.isNotBlank() && meanings.isNotEmpty()) {
+                withContext(Dispatchers.IO) {
+                    val existingWord = (uiState.value as? MainScreenUiState.Success)?.data?.find {
+                        it.word.equals(trimmedWord, ignoreCase = true)
+                    }
+                    if (existingWord != null) {
+                        val mergedMeanings = (existingWord.meanings + meanings)
+                            .distinctBy { it.partOfSpeech.trim().lowercase() + ":" + it.definition.trim().lowercase() }
+                        repository.updateWord(existingWord.copy(meanings = mergedMeanings))
+                    } else {
+                        repository.insertWord(WordEntity(word = trimmedWord, meanings = meanings))
+                    }
+                }
             }
         }
     }
@@ -433,8 +415,8 @@ class MainScreenViewModel(private val repository: DataRepository) : ViewModel() 
     }
 
     /**
-     * 批量导入外部词库（支持进度回调）。
-     * 解析在 Default 线程，DB 写入由 Repository 控制在 IO 线程。
+     * 批量导入外部词库（支持进度回调与合并去重）。
+     * 解析在 Default 线程，DB 写入在 IO 线程做合并去重，防止覆盖已有学习进度。
      */
     fun importWords(text: String, onComplete: (Int) -> Unit) {
         viewModelScope.launch {
@@ -443,7 +425,28 @@ class MainScreenViewModel(private val repository: DataRepository) : ViewModel() 
             }
             if (parsed.isNotEmpty()) {
                 withContext(Dispatchers.IO) {
-                    repository.insertAll(parsed)
+                    val currentLocalWords = (uiState.value as? MainScreenUiState.Success)?.data ?: emptyList()
+                    val localMap = currentLocalWords.associateBy { it.word.lowercase() }.toMutableMap()
+
+                    val toUpsert = mutableListOf<WordEntity>()
+                    for (item in parsed) {
+                        val key = item.word.lowercase()
+                        val existing = localMap[key]
+                        if (existing != null) {
+                            val mergedMeanings = (existing.meanings + item.meanings)
+                                .distinctBy { it.partOfSpeech.trim().lowercase() + ":" + it.definition.trim().lowercase() }
+                            val updated = existing.copy(meanings = mergedMeanings)
+                            localMap[key] = updated
+                            toUpsert.add(updated)
+                        } else {
+                            localMap[key] = item
+                            toUpsert.add(item)
+                        }
+                    }
+
+                    if (toUpsert.isNotEmpty()) {
+                        repository.insertAll(toUpsert.distinctBy { it.word.lowercase() })
+                    }
                 }
             }
             onComplete(parsed.size)

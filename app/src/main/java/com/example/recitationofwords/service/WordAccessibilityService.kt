@@ -315,7 +315,7 @@ class WordAccessibilityService : AccessibilityService() {
     }
 
     private fun extractTextNodes(node: AccessibilityNodeInfo?, result: MutableList<RawNodeData>) {
-        if (node == null) return
+        if (node == null || !node.isVisibleToUser) return
 
         if (node.text != null && node.text.isNotBlank()) {
             val bounds = Rect()

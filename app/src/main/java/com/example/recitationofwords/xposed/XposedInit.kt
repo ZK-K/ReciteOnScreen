@@ -212,6 +212,7 @@ class XposedInit : IXposedHookLoadPackage {
 
     private fun loadSettings(context: Context) {
         try {
+            val oldMemoryCurveEnabled = isMemoryCurveEnabled
             val cursor = context.contentResolver.query(
                 Uri.parse("content://com.example.recitationofwords.provider/settings"),
                 null, null, null, null
@@ -227,6 +228,9 @@ class XposedInit : IXposedHookLoadPackage {
                     stickerBold = c.getInt(c.getColumnIndexOrThrow("sticker_bold")) == 1
                     themeColor = c.getString(c.getColumnIndexOrThrow("theme_color")) ?: "coral"
                 }
+            }
+            if (oldMemoryCurveEnabled != isMemoryCurveEnabled) {
+                loadWords(context)
             }
         } catch (e: Exception) {
             XposedBridge.log("[RecitationXposed] Error loading settings: ${e.message}")

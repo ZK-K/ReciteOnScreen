@@ -13,7 +13,10 @@ object WebDavHelper {
     private const val BACKUP_FILENAME = "recitation_words_backup.json"
 
     private fun getFullUrl(baseUrl: String): String {
-        val trimmed = baseUrl.trim()
+        var trimmed = baseUrl.trim()
+        if (!trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true)) {
+            trimmed = "https://$trimmed"
+        }
         return if (trimmed.endsWith("/")) {
             "$trimmed$BACKUP_FILENAME"
         } else {

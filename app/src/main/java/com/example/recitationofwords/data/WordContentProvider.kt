@@ -75,7 +75,7 @@ class WordContentProvider : ContentProvider() {
                 val words = runBlocking { wordDao.getAllWords() }
                 val cursor = MatrixCursor(arrayOf<String>("id", "word", "meanings", "status", "reviewCount", "lastReviewTime"))
                 for (w in words) {
-                    val meaningsJson = Json.encodeToString(w.meanings)
+                    val meaningsJson = sharedJson.encodeToString(w.meanings)
                     cursor.addRow(arrayOf<Any>(
                         w.id,
                         w.word,
